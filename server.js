@@ -79,36 +79,59 @@ Explique as limitações dos dados.
 Responda em até 120 palavras.
 `;
 
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+
+const response = await fetch(
+  "https://openrouter.ai/api/v1/chat/completions",
+  {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+      "Content-Type": "application/json",
+      "X-OpenRouter-Title": "NEXORA AGRO IA"
+    },
+    body: JSON.stringify({
+      model: "openrouter/free",
+      messages: [
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": API_KEY
-          },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{ text: prompt }]
-            }]
-          }),
-          signal: AbortSignal.timeout(30000)
+          role: "system",
+          content: "Você é a NEXORA AGRO IA, especialista em agricultura inteligente. Analise os dados do solo com cuidado e forneça recomendações práticas."
+        },
+        {
+          role: "user",
+          content: prompt
         }
-      );
+      ],
+      temperature: 0.4,
+      max_tokens: 700
+    })
+  }
+);
 
-      const result = await response.json();
+const result = await response.json();
 
-     if (!response.ok) {
-  console.error(
-    "ERRO GEMINI:",
-    response.status,
-    JSON.stringify(result.error || result)
-  );
+if (!response.ok) {
+  console.error("ERRO OPENROUTER:", response.status, result);
 
   return res.status(502).json({
     error: "Falha na comunicação com a IA",
-    google_status: response.status
+    provider_status: response.status
   });
+}
+
+const diagnosis = result.choices?.[0]?.message?.content;
+
+if (!diagnosis) {
+  return res.status(502).json({
+    error: "A IA não retornou um diagnóstico válido"
+  });
+}
+
+return res.json({
+  diagnosis,
+  moisture,
+  crop
+});
+
 }
 
 
