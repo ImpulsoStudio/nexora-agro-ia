@@ -122,28 +122,18 @@ Responda em até 120 palavras.
       }
 
       const diagnosis =
-        result.choices?.[0]?.message?.content;
+  result.choices?.[0]?.message?.content;
 
-      if (!diagnosis) {
-        return res.status(502).json({
-          error: "A IA não retornou um diagnóstico válido"
-        });
-      }
+if (!diagnosis) {
+  console.error(
+    "RESPOSTA INESPERADA OPENROUTER:",
+    JSON.stringify(result)
+  );
 
-      return res.json({
-        system: "NEXORA AGRO IA",
-        moisture,
-        crop: cultivo,
-        diagnosis
-      });
-
-    } catch (error) {
-      console.error("ERRO INTERNO:", error);
-
-      return res.status(500).json({
-        error: "Erro interno do servidor"
-      });
-    }
+  return res.status(502).json({
+    error: "A IA não retornou um diagnóstico válido"
+  });
+}
   }
 );
 
