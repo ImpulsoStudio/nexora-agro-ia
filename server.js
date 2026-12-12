@@ -98,11 +98,19 @@ Responda em até 120 palavras.
 
       const result = await response.json();
 
-      if (!response.ok) {
-        return res.status(502).json({
-          error: "Falha na comunicação com Gemini"
-        });
-      }
+     if (!response.ok) {
+  console.error(
+    "ERRO GEMINI:",
+    response.status,
+    JSON.stringify(result.error || result)
+  );
+
+  return res.status(502).json({
+    error: "Falha na comunicação com a IA",
+    google_status: response.status
+  });
+}
+
 
       const diagnosis =
         result.candidates?.[0]?.content?.parts
