@@ -121,14 +121,16 @@ Responda em até 120 palavras.
         });
       }
 
-      const diagnosis =
+console.log(
+  "RESPOSTA COMPLETA OPENROUTER:",
+  JSON.stringify(result)
+);
+
+const diagnosis =
   result.choices?.[0]?.message?.content;
 
-if (!diagnosis) {
-  console.error(
-    "RESPOSTA INESPERADA OPENROUTER:",
-    JSON.stringify(result)
-  );
+if (!diagnosis || !diagnosis.trim()) {
+  console.error("DIAGNOSTICO VAZIO:", result);
 
   return res.status(502).json({
     error: "A IA não retornou um diagnóstico válido"
